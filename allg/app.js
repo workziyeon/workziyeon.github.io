@@ -28,8 +28,16 @@ const seal=(s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-l
 const food=(k,s=72,r=14)=>`<img class="food" src="img/${k}.jpg?v=2" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px;object-fit:cover;border-radius:${r}px;background:#f2f4f6">`;
 const TILE=[['#ffe3d3','#e8582a'],['#e6f5ff','#0a84c6'],['#fff3d6','#c98a2e'],['#e7f8ef','#1f9a5c'],['#f3e8ff','#7c4dcc']];
 const thumb=(m,s=72,r=14)=>{if(m.img)return food(m.img,s,r);const t=TILE[m.ko.charCodeAt(0)%TILE.length];return `<span class="food" style="width:${s}px;height:${s}px;border-radius:${r}px;background:${t[0]};color:${t[1]};font-weight:800;font-size:${Math.round(s*.36)}px">${m.ko[0]}</span>`;};
-const AL={egg:['달걀','Egg'],milk:['우유','Milk'],wheat:['밀','Wheat'],peanut:['땅콩','Peanut'],shrimp:['새우','Shrimp'],crab:['게','Crab'],walnut:['호두','Walnut'],cashew:['캐슈너트','Cashew'],soy:['대두','Soy'],fish:['생선','Fish'],pine:['잣','Pine nut'],sesame:['참깨','Sesame'],buckwheat:['메밀','Buckwheat'],squid:['오징어','Squid'],clam:['조개류','Shellfish'],sulfite:['아황산류','Sulfites'],almond:['아몬드 등','Almond & tree nuts'],pork:['돼지고기','Pork'],beef:['쇠고기','Beef'],chicken:['닭고기','Chicken'],peach:['복숭아','Peach'],tomato:['토마토','Tomato'],celery:['셀러리','Celery'],mustard:['겨자','Mustard'],lupin:['루핀','Lupin']};
-const ALK=Object.keys(AL);
+const AL={egg:['달걀','Egg'],milk:['우유','Milk'],wheat:['밀','Wheat'],peanut:['땅콩','Peanut'],shrimp:['새우','Shrimp'],crab:['게','Crab'],walnut:['호두','Walnut'],cashew:['캐슈너트','Cashew'],soy:['대두','Soy'],fish:['생선','Fish'],pine:['잣','Pine nut'],sesame:['참깨','Sesame'],buckwheat:['메밀','Buckwheat'],squid:['오징어','Squid'],clam:['조개류','Shellfish'],sulfite:['아황산류','Sulfites'],treenut:['기타 견과류','Other tree nuts'],pork:['돼지고기','Pork'],beef:['쇠고기','Beef'],chicken:['닭고기','Chicken'],peach:['복숭아','Peach'],tomato:['토마토','Tomato'],celery:['셀러리','Celery'],mustard:['겨자','Mustard'],lupin:['루핀','Lupin']};
+const SUBS=['almond','pecan','pistachio','hazelnut','macadamia','brazil'];
+Object.assign(AL,{almond:['아몬드','Almond'],pecan:['피칸','Pecan'],pistachio:['피스타치오','Pistachio'],hazelnut:['헤이즐넛','Hazelnut'],macadamia:['마카다미아','Macadamia'],brazil:['브라질너트','Brazil nut']});
+const ALK=Object.keys(AL).filter(a=>!SUBS.includes(a));
+const REPK=ALK.flatMap(a=>a==='treenut'?SUBS:[a]);
+// 매장이 '견과류'로만 표시했으면 세부 견과류는 '확인 필요'로 봐요
+const ING=(m,a)=>m.ing[a]||(SUBS.includes(a)&&m.ing.treenut&&m.ing.treenut[0]==='yes'?['unknown',m.ing.treenut[1],'견과류로만 표시돼 있어요']:undefined);
+const nutChips=(sel,act,lab)=>ALK.map(a=>{if(a!=='treenut')return `<button class="chip ${sel.includes(a)?'on':''}" data-act="${act}" data-a="${a}">${sel.includes(a)?ic('check',16):''}${lab(a)}</button>`;
+ const n=SUBS.filter(x=>sel.includes(x)).length,open=S.nutOpen||n>0;
+ return `<button class="chip ${n?'on':''}" data-act="nutOpen">${n?ic('check',16):''}${lab(a)}${n?' '+n:''} <span style="display:inline-block;transform:rotate(${open?-90:90}deg);font-size:12px">›</span></button>`+(open?`<div class="subchips">${SUBS.map(x=>`<button class="chip ${sel.includes(x)?'on':''}" data-act="${act}" data-a="${x}">${sel.includes(x)?ic('check',14):''}${lab(x)}</button>`).join('')}</div>`:'');}).join('');
 const SRC={ai:['AI 예상','spark','var(--g600)'],report:['손님 제보','people','var(--g600)'],owner:['사장님 확인','seal','var(--deep)']};
 const josa=(w,a,b)=>w+(((w.charCodeAt(w.length-1)-0xAC00)%28)?a:b);
 const RESTS=[
@@ -45,7 +53,7 @@ const BASE=()=>({points:1000,hist:[['소반 비빔밥 · 사장님 확인','11.2
  {rest:'jungang',id:'sundubu',img:'sundubu',ko:'순두부찌개',en:'Soft tofu stew',price:9000,tool:'해물 메뉴와 같은 냄비를 써요',toolA:'shrimp',ing:{shrimp:['yes','owner','양념에 새우젓'],clam:['yes','owner','바지락'],soy:['yes','owner','순두부'],egg:['yes','owner','날달걀'],pork:['yes','owner','다진 돼지고기']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['report','“양념에 새우젓을 넣는대요”','11.20'],['owner','김서현 사장님이 확인했어요','11.30']]},
  {rest:'jungang',id:'bibim',img:'bibimbap',ko:'돌솥비빔밥',en:'Stone-pot bibimbap',price:10000,ing:{egg:['yes','owner','달걀 프라이'],soy:['yes','owner','간장 양념'],wheat:['yes','owner','고추장'],sesame:['yes','owner','참기름'],beef:['yes','owner','소고기 볶음']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['owner','김서현 사장님이 확인했어요','11.30']]},
  {rest:'jungang',id:'kimchi',img:'kimchi',ko:'김치찌개',en:'Kimchi stew',price:9000,ing:{soy:['yes','owner','두부'],pork:['yes','ai','돼지고기'],shrimp:['unknown','ai','육수 정보 없음'],fish:['unknown','ai','멸치 육수일 수 있음']},log:[['ai','육수는 아직 확인 전이에요','11.12']]},
- {rest:'jungang',id:'dak',img:'dak',ko:'닭강정',en:'Dakgangjeong',price:8000,tool:'땅콩 토핑과 같은 집게를 써요',toolA:'peanut',ing:{chicken:['yes','owner','닭고기'],peanut:['yes','owner','땅콩 토핑'],wheat:['yes','owner','튀김옷'],soy:['yes','owner','간장 소스'],sesame:['yes','owner','깨 토핑']},log:[['report','“땅콩 가루를 뿌려줘요”','11.18'],['owner','김서현 사장님이 확인했어요','11.30']]},
+ {rest:'jungang',id:'dak',img:'dak',ko:'닭강정',en:'Dakgangjeong',price:8000,tool:'땅콩 토핑과 같은 집게를 써요',toolA:'peanut',ing:{chicken:['yes','owner','닭고기'],peanut:['yes','owner','땅콩 토핑'],treenut:['yes','owner','견과류 토핑'],wheat:['yes','owner','튀김옷'],soy:['yes','owner','간장 소스'],sesame:['yes','owner','깨 토핑']},log:[['report','“땅콩 가루를 뿌려줘요”','11.18'],['owner','김서현 사장님이 확인했어요','11.30']]},
  {rest:'jungang',id:'tendon',img:'tendon',ko:'텐동',en:'Tempura rice bowl',price:12000,fry:true,ing:{shrimp:['yes','ai','새우튀김'],wheat:['yes','ai','튀김옷'],egg:['yes','ai','튀김옷'],soy:['unknown','ai','덮밥 소스 · 시판'],peanut:['unknown','ai','튀김기 공유 확인 전'],squid:['unknown','ai','오징어튀김 포함 확인 전']},draft:true,log:[['ai','메뉴판 사진으로 초안을 만들었어요','12.1']]},
  {rest:'jungang',id:'doenjang',img:'doenjang',ko:'된장찌개',en:'Soybean paste stew',price:8000,ing:{soy:['yes','owner','된장'],clam:['yes','owner','바지락']},log:[['owner','김서현 사장님이 확인했어요','11.30']]},
  mk('soban','s1','비빔밥','Bibimbap',9000,'bibimbap',{egg:Y('달걀'),soy:Y('간장'),wheat:Y('고추장'),sesame:Y('참기름'),beef:Y('소고기')}),
@@ -72,11 +80,11 @@ const won=n=>n.toLocaleString('ko-KR')+'원';
 const M=id=>S.menus.find(m=>m.id===id);
 const RM=r=>S.menus.filter(m=>m.rest===r&&(r!=='jungang'||!m.draft||S.role==='owner'));
 const J=()=>S.menus.filter(m=>m.rest==='jungang'&&!m.draft);
-function status(m,my){let st='safe',r=[];for(const a of my){const x=m.ing[a];if(x&&x[0]==='yes'){st='no';r.push([a,'yes']);}}
- if(st!=='no'){for(const a of my){const x=m.ing[a];if(x&&x[0]==='unknown'){st='check';r.push([a,'unk']);}if(m.toolA===a){st='check';r.push([a,'tool']);}}}
+function status(m,my){let st='safe',r=[];for(const a of my){const x=ING(m,a);if(x&&x[0]==='yes'){st='no';r.push([a,'yes']);}}
+ if(st!=='no'){for(const a of my){const x=ING(m,a);if(x&&x[0]==='unknown'){st='check';r.push([a,'unk']);}if(m.toolA===a){st='check';r.push([a,'tool']);}}}
  const why=r.map(([a,k])=>k==='tool'?'교차접촉 주의':AL[a][0]+(k==='yes'?' 포함':' 확인 전'));
  const whyEn=r.map(([a,k])=>k==='tool'?'shared tools':AL[a][1]+(k==='yes'?' included':' not confirmed'));
- const note=r.filter(x=>x[1]==='yes').map(([a])=>m.ing[a][2]).filter(Boolean);
+ const note=r.filter(x=>x[1]==='yes').map(([a])=>ING(m,a)[2]).filter(Boolean);
  return {st,why,whyEn,note};}
 const rstat=(rid,my=S.my)=>{const ms=RM(rid).filter(m=>!m.draft);const s=ms.map(m=>status(m,my).st);return {safe:s.filter(x=>x==='safe').length,check:s.filter(x=>x==='check').length,total:ms.length};};
 const B={safe:['먹을 수 있어요','b-safe'],no:['포함','b-no'],check:['확인 필요','b-check']};
@@ -130,7 +138,7 @@ function appSearch(){return sb()+`<div style="display:flex;gap:6px;align-items:c
 function searchResults(){const q=S.q.trim();
  if(!q)return `<h3 style="margin-top:8px">이렇게 찾아보세요</h3><div class="chips">${['새우 없는','땅콩 없는','찌개','분식','텐동'].map(t=>`<button class="chip" data-act="qset" data-k="${t}">${ic('search',15,'var(--g500)')}${t}</button>`).join('')}</div>
  <h3>내 알레르기 기준으로 보여줘요</h3><div class="card grc" style="font-size:14px">${ic('alert',20,'var(--g500)')}<span>지금 기준: <b>${S.my.map(a=>AL[a][0]).join('·')||'없음'}</b> · 검색어에 ‘○○ 없는’을 붙이면 그 재료도 함께 빼요</span></div>`;
- const extra=ALK.filter(a=>q.includes(AL[a][0]+' 없')||q.includes(AL[a][0]+'없')||q.includes(AL[a][0]+' 빼')||q.includes(AL[a][0]+' 안'));
+ const extra=REPK.filter(a=>q.includes(AL[a][0]+' 없')||q.includes(AL[a][0]+'없')||q.includes(AL[a][0]+' 빼')||q.includes(AL[a][0]+' 안'));
  let term=q;extra.forEach(a=>{term=term.replace(AL[a][0],'');});term=term.replace(/없는|없이|빼고|빼|안 들어간|메뉴|\s+/g,'').trim();
  const my=[...new Set([...S.my,...extra])];
  const rs=term?RESTS.filter(R=>R.name.includes(term)||R.cat.includes(term)):[];
@@ -164,10 +172,10 @@ function appRest(){const R=RR(S.rest);const head=sb()+nav(R.name,'goBack',`<butt
  <div class="seg" data-ind="rf">${[['all','전체'],['safe','먹을 수 있음'],['check','확인 필요']].map(([k,l])=>`<button class="${S.filter===k?'on':''}" data-act="filter" data-k="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
  ${list.map(({m,s})=>`<button class="row" data-act="openMenu" data-id="${m.id}"><span class="t">${s.st==='no'?badge(s.why[0],'b-no'):badge(B[s.st][0],B[s.st][1])}<b style="margin-top:6px">${m.ko}</b><span class="mut">${s.st==='no'?(s.note.join(' · ')||s.why.join(' · ')):s.why.length?s.why.join(' · '):'내 알레르기 성분 없음'}</span><span style="display:block;font-weight:700;color:var(--g700);margin-top:2px">${won(m.price)}</span></span>${thumb(m,76)}</button>`).join('')||'<p class="mut" style="padding:30px 0;text-align:center">이 조건에 맞는 메뉴가 없어요</p>'}
  </div><div class="cta"><button class="btn" data-act="filter" data-k="${S.filter==='safe'?'all':'safe'}">${S.filter==='safe'?'전체 메뉴 보기':'먹을 수 있는 메뉴만 보기'}</button></div>`;}
-function appMenu(){const m=M(S.menu),s=status(m,S.my);const mine=S.my.filter(a=>m.ing[a]||m.toolA===a),others=Object.keys(m.ing).filter(a=>!S.my.includes(a));
- const hit=S.my.filter(a=>m.ing[a]&&m.ing[a][0]==='yes');
- const box=s.st==='no'?['redc','alert',josa(hit.map(a=>AL[a][0]).join('·'),'이','가')+' 들어가요',m.ing[hit[0]][2]||'다른 메뉴를 골라 주세요']:s.st==='check'?['orc','alert','확인이 필요해요',s.why.join(' · ')]:['weakc','check','내 알레르기 성분이 없어요',m.log.some(l=>l[0]==='owner')?'사장님이 확인한 정보예요':'AI가 추정한 정보예요'];
- const kv=(a)=>{const x=m.ing[a];const v=x?x[0]:'no';const col=v==='yes'?'var(--red)':v==='unknown'?'var(--or)':'var(--deep)';return `<div class="kv"><span class="t" style="font-weight:${S.my.includes(a)?700:400}">${AL[a][0]} <span class="mut" style="font-weight:400">${x&&x[2]?'· '+x[2]:''}</span></span><b style="color:${col};font-size:15px">${v==='yes'?'들어가요':v==='unknown'?'확인 전':'안 들어가요'}</b></div>`;};
+function appMenu(){const m=M(S.menu),s=status(m,S.my);const mine=S.my.filter(a=>ING(m,a)||m.toolA===a),others=Object.keys(m.ing).filter(a=>!S.my.includes(a));
+ const hit=S.my.filter(a=>ING(m,a)&&ING(m,a)[0]==='yes');
+ const box=s.st==='no'?['redc','alert',josa(hit.map(a=>AL[a][0]).join('·'),'이','가')+' 들어가요',ING(m,hit[0])[2]||'다른 메뉴를 골라 주세요']:s.st==='check'?['orc','alert','확인이 필요해요',s.why.join(' · ')]:['weakc','check','내 알레르기 성분이 없어요',m.log.some(l=>l[0]==='owner')?'사장님이 확인한 정보예요':'AI가 추정한 정보예요'];
+ const kv=(a)=>{const x=ING(m,a);const v=x?x[0]:'no';const col=v==='yes'?'var(--red)':v==='unknown'?'var(--or)':'var(--deep)';return `<div class="kv"><span class="t" style="font-weight:${S.my.includes(a)?700:400}">${AL[a][0]} <span class="mut" style="font-weight:400">${x&&x[2]?'· '+x[2]:''}</span></span><b style="color:${col};font-size:15px">${v==='yes'?'들어가요':v==='unknown'?'확인 전':'안 들어가요'}</b></div>`;};
  return sb()+nav(m.ko,'goBack')+`<div class="body" data-sc>
  <div class="hero">${m.img?`<img src="img/${m.img}.jpg?v=2" alt="${m.ko}">`:`<div style="height:100%;display:grid;place-items:center;background:${TILE[m.ko.charCodeAt(0)%TILE.length][0]};color:${TILE[m.ko.charCodeAt(0)%TILE.length][1]};font-size:64px;font-weight:800">${m.ko[0]}</div>`}</div>
  <div style="margin-top:18px">${s.st==='no'?badge('포함','b-no'):badge(B[s.st][0],B[s.st][1])}</div><h2 style="margin-bottom:0">${m.ko}</h2><div style="font-weight:500;color:var(--g700)">${RR(m.rest).name} · ${won(m.price)}</div>
@@ -177,7 +185,7 @@ function appMenu(){const m=M(S.menu),s=status(m,S.my);const mine=S.my.filter(a=>
  ${m.tool?`<h3>조리도구</h3><div class="kv"><span class="t">${m.tool}</span>${badge('교차접촉 주의','b-check')}</div>`:''}
  <h3>정보는 이렇게 모였어요</h3>${m.log.map(([k,t,d])=>`<div class="tl"><span class="dot" style="${k==='owner'?'background:#e3fbef':''}">${k==='owner'?seal(26):ic(SRC[k][1],20,SRC[k][2])}</span><span><b style="display:block;color:${k==='owner'?'#00a862':'inherit'}">${SRC[k][0]}</b><span class="mut">${t}${d?' · '+d:''}</span></span></div>`).join('')}
  </div><div class="cta"><button class="btn light" data-act="openReport">정보가 달라요</button><button class="btn" data-act="save">${S.saved.includes(m.rest)?'저장한 가게예요':'가게 저장하기'}</button></div>`;}
-function appAsk(){const m=M(S.menu);const as=S.my.filter(a=>(m.ing[a]&&m.ing[a][0]==='unknown')||m.toolA===a);const nm=as.map(a=>AL[a][0]).join('·');
+function appAsk(){const m=M(S.menu);const as=S.my.filter(a=>(ING(m,a)&&ING(m,a)[0]==='unknown')||m.toolA===a);const nm=as.map(a=>AL[a][0]).join('·');
  return sb()+nav('직원에게 묻기','closeAsk')+`<div class="body">
  <div style="display:flex;gap:8px;align-items:center;color:var(--deep);font-weight:700;margin:2px 0 14px">${ic('people',20)} 이 화면을 직원에게 보여주세요</div>
  <div style="background:var(--weak);border-radius:22px;padding:22px">${badge(m.ko,'b-f')}<div class="big" style="margin:14px 0">저는 ${S.my.map(a=>AL[a][0]).join('·')} 알레르기가 있어요.<br>${m.ko}에 ${josa(nm,'이','가')} 들어가나요?${m.toolA&&S.my.includes(m.toolA)?'<br>같은 조리도구를 쓰나요?':''}</div><div style="border-top:1px solid #fff;padding-top:12px;font-size:14px;color:var(--deep)">I have a ${S.my.map(a=>AL[a][1].toLowerCase()).join(' and ')} allergy. Does the ${m.en.toLowerCase()} contain ${as.map(a=>AL[a][1].toLowerCase()).join(' or ')}?</div></div>
@@ -185,7 +193,7 @@ function appAsk(){const m=M(S.menu);const as=S.my.filter(a=>(m.ing[a]&&m.ing[a][
  <div class="card grc" style="margin-top:14px;font-size:13px">${seal(22)}<span>답변은 사장님 확인 요청으로 함께 전달되고 제보 포인트 100P를 드려요</span></div></div>`;}
 function appReport(){const m=M(S.menu),r=S.rep;
  return sb()+nav('정보 제보','closeReport')+`<div class="body"><div class="mut">${RR(m.rest).name} · ${m.ko}</div><h2>어떤 성분이 달라요?</h2>
- <div class="chips">${ALK.map(a=>`<button class="chip ${r.a===a?'on':''}" data-act="repA" data-a="${a}">${AL[a][0]}</button>`).join('')}</div>
+ <div class="chips">${REPK.map(a=>`<button class="chip ${r.a===a?'on':''}" data-act="repA" data-a="${a}">${AL[a][0]}</button>`).join('')}</div>
  <div class="seg" data-ind="rv" style="margin-top:16px">${[['yes','들어가요'],['no','안 들어가요']].map(([k,l])=>`<button class="${r.v===k?'on':''}" data-act="repV" data-k="${k}">${l}</button>`).join('')}</div>
  <h3>어디서 알게 됐나요?</h3><textarea id="repText" placeholder="예: 직원분이 양념에 새우젓을 넣는다고 했어요">${r.text}</textarea>
  <div class="card weakc" style="margin-top:16px">${ic('gift',28)}<span><b style="display:block">제보하면 100P를 드려요</b><span style="font-size:13px">사장님이 확인하면 200P를 더 드려요</span></span></div>
@@ -196,7 +204,7 @@ function appDone(){return sb()+`<div class="body"><div class="res">${drawOK()}<h
  <div class="cta" style="flex-direction:column"><button class="btn" data-act="doneBack">확인</button><button class="btn light" data-act="goRole" data-r="owner">사장님 화면에서 확인해 보기</button></div>`;}
 function sheetAllergy(){return `<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-label="내 알레르기"><div class="grab"><i></i></div>
  <b style="font-size:21px;display:block">못 먹는 재료를 골라 주세요</b><div class="mut" style="margin:4px 0 14px">고르는 즉시 지도와 메뉴 숫자가 바뀌어요</div>
- <div class="chips">${ALK.map(a=>`<button class="chip ${S.my.includes(a)?'on':''}" data-act="myA" data-a="${a}">${S.my.includes(a)?ic('check',16):''}${AL[a][0]}</button>`).join('')}</div>
+ <div class="chips">${nutChips(S.my,'myA',a=>AL[a][0])}</div>
  <div class="card grc" style="margin-top:16px;font-size:14px">${ic('map',20,'var(--g500)')}<span>근처에서 먹을 수 있는 메뉴 <b style="color:var(--deep)">${num('allsafe',RESTS.reduce((s,R)=>s+rstat(R.id).safe,0))}개</b></span></div>
  <button class="btn" style="width:100%;margin-top:14px" data-act="closeSheet">완료</button></div>`;}
 /* ---------- 테이블 QR ---------- */
@@ -204,7 +212,7 @@ const L=(en,ko)=>S.qr.lang==='en'?en:ko;
 function qrSelect(){const q=S.qr;return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
  <div class="mut">Jungang Sikdang · 중앙식당</div><h2 style="font-size:26px">${L('What can’t you eat?','못 먹는 재료를 골라 주세요')}</h2><div style="color:var(--g700)">${L('No app, no sign-up. Nothing is saved.','앱 설치도 가입도 필요 없어요. 저장하지 않아요.')}</div>
  <div class="seg" data-ind="lang">${[['en','English'],['ko','한국어']].map(([k,l])=>`<button class="${q.lang===k?'on':''}" data-act="qrLang" data-k="${k}">${l}</button>`).join('')}</div>
- <h3>${L('Select your allergies','내 알레르기')}</h3><div class="chips">${ALK.map(a=>`<button class="chip ${q.my.includes(a)?'on':''}" data-act="qrA" data-a="${a}">${q.my.includes(a)?ic('check',16):''}${L(AL[a][1],AL[a][0])}</button>`).join('')}</div>
+ <h3>${L('Select your allergies','내 알레르기')}</h3><div class="chips">${nutChips(q.my,'qrA',a=>L(AL[a][1],AL[a][0]))}</div>
  <div class="card grc" style="margin-top:18px;font-size:13px">${ic('globe',20,'var(--g600)')}<span>${L('Each ingredient is listed once, combining Korea, EU, US and Japan labeling lists.','한국·EU·미국·일본 표시 기준을 합쳐 재료마다 한 번씩만 보여줘요.')}</span></div>
  </div><div class="cta"><button class="btn" data-act="qrGo" ${q.my.length?'':'disabled'}>${L('Show my menu','내 메뉴 보기')}</button></div>`;}
 function qrMenu(){const q=S.qr,rows=J().map(m=>({m,s:status(m,q.my)}));const c=k=>rows.filter(r=>r.s.st===k).length;
@@ -213,10 +221,10 @@ function qrMenu(){const q=S.qr,rows=J().map(m=>({m,s:status(m,q.my)}));const c=k
  <div class="sum"><div class="weakc"><b>${num('q-safe',c('safe'))}</b>${L('Safe','먹을 수 있어요')}</div><div class="orc"><b>${num('q-check',c('check'))}</b>${L('Ask staff','확인 필요')}</div><div class="redc"><b>${num('q-no',c('no'))}</b>${L('Contains','포함')}</div></div>
  ${rows.map(({m,s})=>`<button class="row" data-act="qrInfo" data-id="${m.id}">${thumb(m,60)}<span class="t"><b>${L(m.en,m.ko)}</b><span class="mut">${L(m.ko,m.en)} · ${s.why.length?L(s.whyEn.join(', '),s.why.join(', ')):L('None of yours listed','내 알레르기 성분 없음')}</span><span style="display:block;margin-top:4px">${badge(L(BE[s.st][0],B[s.st][0]),BE[s.st][1])}</span></span>${ic('chev',20,'var(--g400)')}</button>`).join('')}
  </div><div class="cta"><button class="btn" data-act="qrAskFirst" ${c('check')?'':'disabled'}>${c('check')?L('Ask staff about '+c('check')+' item'+(c('check')>1?'s':''),'확인 필요한 메뉴 직원에게 묻기'):L('Nothing to ask','물어볼 메뉴가 없어요')}</button></div>`;}
-function qrDetail(){const q=S.qr,m=M(q.det),s=status(m,q.my);const mine=q.my.filter(a=>m.ing[a]||m.toolA===a),others=Object.keys(m.ing).filter(a=>!q.my.includes(a));
- const hit=q.my.filter(a=>m.ing[a]&&m.ing[a][0]==='yes');
- const box=s.st==='no'?['redc','alert',L('Contains '+hit.map(a=>AL[a][1].toLowerCase()).join(' and '),josa(hit.map(a=>AL[a][0]).join('·'),'이','가')+' 들어가요'),L('Please choose another dish',m.ing[hit[0]][2])]:s.st==='check'?['orc','alert',L('Ask staff before ordering','주문 전에 직원에게 확인해요'),L(s.whyEn.join(', '),s.why.join(' · '))]:['weakc','check',L('None of your allergens','내 알레르기 성분이 없어요'),L('Checked by the owner','사장님이 확인한 정보예요')];
- const kv=a=>{const x=m.ing[a];const v=x?x[0]:'no';const col=v==='yes'?'var(--red)':v==='unknown'?'var(--or)':'var(--deep)';return `<div class="kv"><span class="t" style="font-weight:${q.my.includes(a)?700:400}">${L(AL[a][1],AL[a][0])}${q.lang==='ko'&&x&&x[2]?` <span class="mut" style="font-weight:400">· ${x[2]}</span>`:''}</span><b style="color:${col};font-size:15px">${v==='yes'?L('Contains','들어가요'):v==='unknown'?L('Not confirmed','확인 전'):L('Not included','안 들어가요')}</b></div>`;};
+function qrDetail(){const q=S.qr,m=M(q.det),s=status(m,q.my);const mine=q.my.filter(a=>ING(m,a)||m.toolA===a),others=Object.keys(m.ing).filter(a=>!q.my.includes(a));
+ const hit=q.my.filter(a=>ING(m,a)&&ING(m,a)[0]==='yes');
+ const box=s.st==='no'?['redc','alert',L('Contains '+hit.map(a=>AL[a][1].toLowerCase()).join(' and '),josa(hit.map(a=>AL[a][0]).join('·'),'이','가')+' 들어가요'),L('Please choose another dish',ING(m,hit[0])[2])]:s.st==='check'?['orc','alert',L('Ask staff before ordering','주문 전에 직원에게 확인해요'),L(s.whyEn.join(', '),s.why.join(' · '))]:['weakc','check',L('None of your allergens','내 알레르기 성분이 없어요'),L('Checked by the owner','사장님이 확인한 정보예요')];
+ const kv=a=>{const x=ING(m,a);const v=x?x[0]:'no';const col=v==='yes'?'var(--red)':v==='unknown'?'var(--or)':'var(--deep)';return `<div class="kv"><span class="t" style="font-weight:${q.my.includes(a)?700:400}">${L(AL[a][1],AL[a][0])}${q.lang==='ko'&&x&&x[2]?` <span class="mut" style="font-weight:400">· ${x[2]}</span>`:''}</span><b style="color:${col};font-size:15px">${v==='yes'?L('Contains','들어가요'):v==='unknown'?L('Not confirmed','확인 전'):L('Not included','안 들어가요')}</b></div>`;};
  return sb()+`<div class="url">allg.kr/jungang</div>`+nav(L(m.en,m.ko),'qrMenu')+`<div class="body" data-sc>
  <div class="hero" style="height:210px">${m.img?`<img src="img/${m.img}.jpg?v=2" alt="">`:`<div style="height:100%;display:grid;place-items:center;background:${TILE[m.ko.charCodeAt(0)%TILE.length][0]};font-size:60px;font-weight:800;color:${TILE[m.ko.charCodeAt(0)%TILE.length][1]}">${m.ko[0]}</div>`}</div>
  <div style="margin-top:18px">${badge(L(BE[s.st][0],B[s.st][0]),BE[s.st][1])}</div><h2 style="margin-bottom:0">${L(m.en,m.ko)}</h2><div style="font-weight:500;color:var(--g700)">${L(m.ko,m.en)} · ${won(m.price)}</div>
@@ -225,7 +233,7 @@ function qrDetail(){const q=S.qr,m=M(q.det),s=status(m,q.my);const mine=q.my.fil
  ${m.tool?`<h3>${L('Cookware','조리도구')}</h3><div class="kv"><span class="t">${L('Shared with other dishes',m.tool)}</span>${badge(L('Cross-contact','교차접촉 주의'),'b-check')}</div>`:''}
  <button class="card grc" style="width:100%;margin-top:18px;text-align:left" data-act="qrRep">${ic('people',22,'var(--g600)')}<span style="flex:1"><b style="display:block">${L('Something looks wrong?','정보가 달라요')}</b><span style="font-size:13px;color:var(--g600)">${L('Tell the owner what staff told you · no sign-up','직원에게 들은 내용을 사장님께 알려 주세요 · 가입 없이')}</span></span>${ic('chev',18,'var(--g400)')}</button>
  </div><div class="cta">${s.st==='check'?`<button class="btn light" data-act="qrMenu">${L('Back','돌아가기')}</button><button class="btn" data-act="qrAsk" data-id="${m.id}">${L('Ask staff','직원에게 묻기')}</button>`:`<button class="btn light" data-act="qrMenu">${L('Back to menu','메뉴로 돌아가기')}</button>`}</div>`;}
-function qrStaff(){const q=S.qr,m=M(q.ask);const as=q.my.filter(a=>(m.ing[a]&&m.ing[a][0]==='unknown')||m.toolA===a);const nm=as.map(a=>AL[a][0]).join('·');const en=as.map(a=>AL[a][1].toLowerCase()).join(' or ');
+function qrStaff(){const q=S.qr,m=M(q.ask);const as=q.my.filter(a=>(ING(m,a)&&ING(m,a)[0]==='unknown')||m.toolA===a);const nm=as.map(a=>AL[a][0]).join('·');const en=as.map(a=>AL[a][1].toLowerCase()).join(' or ');
  return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
  <div style="display:flex;gap:8px;align-items:center;color:var(--deep);font-weight:700;margin:6px 0 14px">${ic('people',20)} ${L('Show this screen to the staff','이 화면을 직원에게 보여주세요')}</div>
  <div style="background:var(--weak);border-radius:22px;padding:22px">${badge(m.ko,'b-f')}<div class="big" style="margin:14px 0">저는 ${q.my.map(a=>AL[a][0]).join('·')} 알레르기가 있어요.<br>${m.ko}에 ${josa(nm,'이','가')} 들어가나요?${m.toolA&&q.my.includes(m.toolA)?'<br>같은 조리도구를 쓰나요?':''}</div><div style="border-top:1px solid #fff;padding-top:12px;font-size:14px;color:var(--deep)">I have a ${q.my.map(a=>AL[a][1].toLowerCase()).join(' and ')} allergy. Does the ${m.en.toLowerCase()} contain ${en}?</div></div>
@@ -234,7 +242,7 @@ function qrStaff(){const q=S.qr,m=M(q.ask);const as=q.my.filter(a=>(m.ing[a]&&m.
  </div><div class="cta"><button class="btn light" data-act="qrMenu">${L('Back to menu','메뉴로 돌아가기')}</button></div>`;}
 function qrReport(){const q=S.qr,m=M(q.det),r=q.rep;
  return sb()+`<div class="url">allg.kr/jungang</div>`+nav(L('Report','정보 제보'),'closeQrRep')+`<div class="body"><div class="mut">${L(m.en,m.ko)} · ${L('Jungang Sikdang','중앙식당')}</div><h2>${L('Which ingredient is different?','어떤 성분이 달라요?')}</h2>
- <div class="chips">${ALK.map(a=>`<button class="chip ${r.a===a?'on':''}" data-act="qrRepA" data-a="${a}">${L(AL[a][1],AL[a][0])}</button>`).join('')}</div>
+ <div class="chips">${REPK.map(a=>`<button class="chip ${r.a===a?'on':''}" data-act="qrRepA" data-a="${a}">${L(AL[a][1],AL[a][0])}</button>`).join('')}</div>
  <div class="seg" data-ind="qrv" style="margin-top:16px">${[['yes',L('It’s in this dish','들어가요')],['no',L('It’s not in it','안 들어가요')]].map(([k,l])=>`<button class="${r.v===k?'on':''}" data-act="qrRepV" data-k="${k}">${l}</button>`).join('')}</div>
  <h3>${L('How do you know? (optional)','어디서 알게 됐나요? (선택)')}</h3><textarea id="qrRepText" placeholder="${L('e.g. Staff said the sauce has peanuts','예: 직원분이 소스에 땅콩이 들어간대요')}">${r.text}</textarea>
  <div class="card grc" style="margin-top:16px;font-size:13px">${seal(22)}<span>${L('No sign-up needed. It shows on the menu after the owner checks it.','가입 없이 보낼 수 있어요. 사장님이 확인한 뒤 메뉴 정보에 반영돼요.')}</span></div>
@@ -418,7 +426,7 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
  case'sendReport':S.inbox.push({id:Date.now(),menu:S.menu,from:'손님 제보',a:S.rep.a,v:S.rep.v,text:S.rep.text.trim()?'“'+S.rep.text.trim()+'”':'“'+josa(AL[S.rep.a][0],'이','가')+(S.rep.v==='yes'?' 들어간대요”':' 안 들어간대요”'),time:'방금',reporter:true});S.points+=100;S.hist.unshift([M(S.menu).ko+' 제보','오늘','+100P']);S.app='done';S.fx='confetti';break;
  case'doneBack':S.app='menu';break;
  case'ask':S.app='ask';break;
- case'askAns':{const m=M(S.menu);const as=S.my.find(x=>m.ing[x]&&m.ing[x][0]==='unknown')||S.my.find(x=>m.toolA===x)||S.my[0];S.inbox.push({id:Date.now(),menu:m.id,from:'직원 답변 · 앱 질문',a:as,v:d.v,text:`${josa(AL[as][0],'이','가')} 들어가나요? → ${d.v==='yes'?'들어가요':'안 들어가요'}`,time:'방금',reporter:true});S.points+=100;S.hist.unshift([m.ko+' 직원 답변 제보','오늘','+100P']);S.app='menu';msg='답변을 사장님께 보냈어요 · +100P';break;}
+ case'askAns':{const m=M(S.menu);const as=S.my.find(x=>ING(m,x)&&ING(m,x)[0]==='unknown')||S.my.find(x=>m.toolA===x)||S.my[0];S.inbox.push({id:Date.now(),menu:m.id,from:'직원 답변 · 앱 질문',a:as,v:d.v,text:`${josa(AL[as][0],'이','가')} 들어가나요? → ${d.v==='yes'?'들어가요':'안 들어가요'}`,time:'방금',reporter:true});S.points+=100;S.hist.unshift([m.ko+' 직원 답변 제보','오늘','+100P']);S.app='menu';msg='답변을 사장님께 보냈어요 · +100P';break;}
  case'pushTap':S.app='my';b.remove();break;
  case'redeem':{const c=CPN.find(x=>x[0]===d.k);if(S.points<c[2]){msg=`${(c[2]-S.points).toLocaleString()}P가 더 필요해요`;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),450);toast(msg);return;}S.points-=c[2];S.coupons.push(c);S.hist.unshift([c[1]+' 쿠폰','오늘','-'+c[2].toLocaleString()+'P']);S.fx='confetti';msg='쿠폰으로 바꿨어요';break;}
  case'qclear':S.q='';setTimeout(()=>document.getElementById('q')?.focus(),50);break;
@@ -429,11 +437,12 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
  case'qrInfo':S.qr.det=d.id;S.qr.v='detail';break;
  case'qrRep':S.qr.rep={a:S.qr.my[0]||'peanut',v:'yes',text:''};S.qr.v='report';break;
  case'closeQrRep':S.qr.v='detail';break;
+ case'nutOpen':S.nutOpen=!S.nutOpen;break;
  case'qrRepA':S.qr.rep.a=d.a;break;case'qrRepV':S.qr.rep.v=d.k;break;
  case'qrRepSend':{const r=S.qr.rep,m=M(S.qr.det),t=r.text.trim();S.inbox.push({id:Date.now(),menu:m.id,from:'손님 제보 · QR',a:r.a,v:r.v,text:t?'“'+t+'”':'“'+josa(AL[r.a][0],'이','가')+(r.v==='yes'?' 들어간대요”':' 안 들어간대요”'),time:'방금'});S.qr.v='repdone';break;}
  case'qrAsk':S.qr.ask=d.id;S.qr.v='staff';break;
  case'qrAskFirst':{const m=J().find(m=>status(m,S.qr.my).st==='check');if(m){S.qr.ask=m.id;S.qr.v='staff';}break;}
- case'staff':{const m=M(S.qr.ask);const as=S.qr.my.find(x=>m.ing[x]&&m.ing[x][0]==='unknown')||S.qr.my.find(x=>m.toolA===x)||S.qr.my[0];S.qr.ans=d.v;S.inbox.push({id:Date.now(),menu:m.id,from:'직원 답변 · QR 질문',a:as,v:d.v,text:`${josa(AL[as][0],'이','가')} 들어가나요? → ${d.v==='yes'?'들어가요':'안 들어가요'}`,time:'방금'});S.qr.v='done';break;}
+ case'staff':{const m=M(S.qr.ask);const as=S.qr.my.find(x=>ING(m,x)&&ING(m,x)[0]==='unknown')||S.qr.my.find(x=>m.toolA===x)||S.qr.my[0];S.qr.ans=d.v;S.inbox.push({id:Date.now(),menu:m.id,from:'직원 답변 · QR 질문',a:as,v:d.v,text:`${josa(AL[as][0],'이','가')} 들어가나요? → ${d.v==='yes'?'들어가요':'안 들어가요'}`,time:'방금'});S.qr.v='done';break;}
  case'ownHome':timers.forEach(clearTimeout);timers=[];S.own.v='home';break;case'ownInbox':S.own.v='inbox';break;
  case'ownDraft':if(JM().find(m=>m.draft))S.own.v='draft';else msg='확인할 AI 초안이 없어요';break;
  case'ownScan':S.own.v='scan';break;
