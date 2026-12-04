@@ -73,7 +73,7 @@ const BASE=()=>({points:1000,hist:[['소반 비빔밥 · 사장님 확인','11.2
  inbox:[{id:1,menu:'kimchi',from:'손님 제보',a:'shrimp',v:'yes',text:'“육수에 새우를 넣는다고 직원분이 말했어요”',time:'오늘 12:40'}],
  noti:[],fx:null,sheet:null,pin:null,hf:{safe:false,owner:false},cat:'추천',q:'',
  role:'app',app:'home',rest:'jungang',menu:null,filter:'all',rep:{a:'shrimp',v:'yes',text:''},loading:false,
- qr:{v:'select',lang:'en',my:['peanut'],ask:null},
+ qr:{v:'language',lang:'en',my:['peanut'],ask:null},
  own:{v:'home',draft:null,tool:null,barcode:false,step:0,found:null}});
 let S=BASE();try{const k=localStorage.getItem('allg-role');if(k)S.role=k;}catch(e){}
 const won=n=>n.toLocaleString('ko-KR')+'원';
@@ -209,9 +209,16 @@ function sheetAllergy(){return `<div class="sheet-bg" data-act="closeSheet"></di
  <button class="btn" style="width:100%;margin-top:14px" data-act="closeSheet">완료</button></div>`;}
 /* ---------- 테이블 QR ---------- */
 const L=(en,ko)=>S.qr.lang==='en'?en:ko;
+function qrLanguage(){return sb()+`<div class="url">allg.kr/jungang</div><div class="body" style="padding-top:28px">
+ <div class="mut">중앙식당 · Jungang Sikdang</div>
+ <div style="width:64px;height:64px;border-radius:20px;background:var(--weak);display:grid;place-items:center;margin:28px 0 20px">${ic('globe',32,'var(--deep)')}</div>
+ <h2 style="font-size:26px;margin-bottom:8px">언어를 선택해 주세요</h2><p class="mut" style="font-size:17px;margin:0 0 28px">Choose your language</p>
+ <div style="display:grid;gap:12px">${[['ko','한국어','Korean'],['en','English','영어']].map(([k,label,sub])=>`<button class="card grc" style="width:100%;text-align:left;padding:20px" data-act="qrLang" data-k="${k}" lang="${k}"><span style="flex:1"><b style="display:block;font-size:20px">${label}</b><span class="mut">${sub}</span></span>${ic('chev',22,'var(--g400)')}</button>`).join('')}</div>
+ <p class="mut" style="margin-top:24px;line-height:1.7">앱 설치나 가입 없이 이용할 수 있어요.<br>No app or sign-up needed.</p>
+ </div>`;}
 function qrSelect(){const q=S.qr;return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
  <div class="mut">Jungang Sikdang · 중앙식당</div><h2 style="font-size:26px">${L('What can’t you eat?','못 먹는 재료를 골라 주세요')}</h2><div style="color:var(--g700)">${L('No app, no sign-up. Nothing is saved.','앱 설치도 가입도 필요 없어요. 저장하지 않아요.')}</div>
- <div class="seg" data-ind="lang">${[['en','English'],['ko','한국어']].map(([k,l])=>`<button class="${q.lang===k?'on':''}" data-act="qrLang" data-k="${k}">${l}</button>`).join('')}</div>
+ <button class="chip" style="margin-top:18px" data-act="qrChooseLanguage">${ic('globe',18)}${L('English · Change language','한국어 · 언어 변경')}</button>
  <h3>${L('Select your allergies','내 알레르기')}</h3><div class="chips">${nutChips(q.my,'qrA',a=>L(AL[a][1],AL[a][0]))}</div>
  <div class="card grc" style="margin-top:18px;font-size:13px">${ic('globe',20,'var(--g600)')}<span>${L('Each ingredient is listed once, combining Korea, EU, US and Japan labeling lists.','한국·EU·미국·일본 표시 기준을 합쳐 재료마다 한 번씩만 보여줘요.')}</span></div>
  </div><div class="cta"><button class="btn" data-act="qrGo" ${q.my.length?'':'disabled'}>${L('Show my menu','내 메뉴 보기')}</button></div>`;}
@@ -311,13 +318,13 @@ const scr=document.getElementById('scr');scr.innerHTML='<div class="toast" role=
 let tt;function toast(t){clearTimeout(tt);const el=scr.querySelector('.toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');tt=setTimeout(()=>el.classList.remove('show'),2000);}
 const ROLES=[['app','user','손님 앱','이수빈 · 방문 전에 메뉴 찾기'],['qr','qr','테이블 QR','에밀리 첸 · 가입 없이 내 언어로'],['owner','store','사장님','김서현 · 필요한 것만 고치기']];
 const TRY={app:['지도에서 식당 핀을 눌러 보세요','알레르기를 바꾸면 숫자가 바로 바뀌어요','검색에 ‘땅콩 없는’을 입력해 보세요','메뉴에서 제보하고 포인트를 쿠폰으로 바꿔 보세요'],qr:['언어를 바꾸고 알레르기를 골라 보세요','확인 필요한 메뉴를 직원에게 물어보세요','직원 답변은 사장님 화면으로 넘어가요'],owner:['메뉴판을 찍어 AI 초안을 만들어 보세요','손님 제보를 반영하면 손님에게 알림이 가요','초안을 확인하면 QR과 앱에 바로 공개돼요']};
-const DEP={app:{home:0,search:0,saved:0,my:0,rest:1,menu:2,report:9,ask:9,done:3},qr:{select:0,menu:1,detail:2,staff:3,done:4,report:9,repdone:4},owner:{home:0,inbox:1,draft:1,scan:9,analyze:2,scanres:3}};
+const DEP={app:{home:0,search:0,saved:0,my:0,rest:1,menu:2,report:9,ask:9,done:3},qr:{language:0,select:1,menu:2,detail:3,staff:4,done:5,report:9,repdone:5},owner:{home:0,inbox:1,draft:1,scan:9,analyze:2,scanres:3}};
 const view=()=>S.role==='app'?S.app:S.role==='qr'?S.qr.v:S.own.v;
 let last=null;const prevNum={},prevInd={},prevProg={};let prevSheet=null,prevPin=null,lastTap=null;
 const EZ='cubic-bezier(.2,.9,.25,1)';
 const RM_=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function html(){if(S.role==='app')return ({home:appHome,search:appSearch,saved:appSaved,my:appMy,rest:appRest,menu:appMenu,report:appReport,ask:appAsk,done:appDone}[S.app]||appHome)()+(S.sheet==='allergy'?sheetAllergy():'');
- if(S.role==='qr')return ({select:qrSelect,menu:qrMenu,detail:qrDetail,staff:qrStaff,done:qrDone,report:qrReport,repdone:qrRepDone}[S.qr.v])();
+ if(S.role==='qr')return ({language:qrLanguage,select:qrSelect,menu:qrMenu,detail:qrDetail,staff:qrStaff,done:qrDone,report:qrReport,repdone:qrRepDone}[S.qr.v])();
  return ({home:ownHome,inbox:ownInbox,draft:ownDraft,scan:ownScan,analyze:ownAnalyze,scanres:ownScanRes}[S.own.v])();}
 function render(o={}){
  document.getElementById('roles').innerHTML=ROLES.map(([k,i,t,d])=>`<button class="role ${S.role===k?'on':''}" data-act="goRole" data-r="${k}"><span class="ic">${ic(i,26,S.role===k?'#fff':'var(--deep)')}</span><span><strong>${t}</strong><span>${d}</span></span></button>`).join('');
@@ -431,7 +438,8 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
  case'redeem':{const c=CPN.find(x=>x[0]===d.k);if(S.points<c[2]){msg=`${(c[2]-S.points).toLocaleString()}P가 더 필요해요`;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),450);toast(msg);return;}S.points-=c[2];S.coupons.push(c);S.hist.unshift([c[1]+' 쿠폰','오늘','-'+c[2].toLocaleString()+'P']);S.fx='confetti';msg='쿠폰으로 바꿨어요';break;}
  case'qclear':S.q='';setTimeout(()=>document.getElementById('q')?.focus(),50);break;
  case'qset':S.q=d.k;break;
- case'qrLang':S.qr.lang=d.k;break;
+ case'qrLang':if(!['ko','en'].includes(d.k))return;S.qr.lang=d.k;S.qr.v='select';break;
+ case'qrChooseLanguage':S.qr.v='language';break;
  case'qrA':S.qr.my=S.qr.my.includes(d.a)?S.qr.my.filter(x=>x!==d.a):[...S.qr.my,d.a];break;
  case'qrGo':case'qrMenu':S.qr.v='menu';break;case'qrBack':S.qr.v='select';break;
  case'qrInfo':S.qr.det=d.id;S.qr.v='detail';break;
