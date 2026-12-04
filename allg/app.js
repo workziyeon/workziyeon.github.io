@@ -209,12 +209,12 @@ function sheetAllergy(){return `<div class="sheet-bg" data-act="closeSheet"></di
  <button class="btn" style="width:100%;margin-top:14px" data-act="closeSheet">완료</button></div>`;}
 /* ---------- 테이블 QR ---------- */
 const L=(en,ko)=>S.qr.lang==='en'?en:ko;
-function qrLanguage(){return sb()+`<div class="url">allg.kr/jungang</div><div class="body" style="padding-top:28px">
+function qrLanguage(){return sb()+`<div class="url">allg.kr/jungang</div><div class="body" style="padding-top:20px">
  <div class="mut">중앙식당 · Jungang Sikdang</div>
- <div style="width:64px;height:64px;border-radius:20px;background:var(--weak);display:grid;place-items:center;margin:28px 0 20px">${ic('globe',32,'var(--deep)')}</div>
- <h2 style="font-size:26px;margin-bottom:8px">언어를 선택해 주세요</h2><p class="mut" style="font-size:17px;margin:0 0 28px">Choose your language</p>
- <div style="display:grid;gap:12px">${[['ko','한국어','Korean'],['en','English','영어']].map(([k,label,sub])=>`<button class="card grc" style="width:100%;text-align:left;padding:20px" data-act="qrLang" data-k="${k}" lang="${k}"><span style="flex:1"><b style="display:block;font-size:20px">${label}</b><span class="mut">${sub}</span></span>${ic('chev',22,'var(--g400)')}</button>`).join('')}</div>
- <p class="mut" style="margin-top:24px;line-height:1.7">앱 설치나 가입 없이 이용할 수 있어요.<br>No app or sign-up needed.</p>
+ <div style="width:56px;height:56px;border-radius:18px;background:var(--weak);display:grid;place-items:center;margin:24px 0 18px">${ic('globe',28,'var(--deep)')}</div>
+ <h2 style="font-size:26px;margin-bottom:8px">Choose your language</h2><p class="mut" style="font-size:16px;margin:0 0 22px">언어를 선택해 주세요</p>
+ <div style="display:grid;gap:10px">${[['en','English','English'],['ko','한국어','Korean'],['ja','日本語','Japanese'],['zh','中文','Chinese']].map(([k,label,sub])=>`<button class="card ${k==='en'?'weakc':'grc'}" style="width:100%;text-align:left;padding:16px 18px;${k==='en'?'':'opacity:.6;cursor:not-allowed'}" ${k==='en'?'data-act="qrLang" data-k="en"':'disabled'} lang="${k}"><span style="flex:1"><b style="display:block;font-size:19px">${label}</b>${k!=='en'?`<span class="mut" lang="en">${sub}</span>`:''}</span>${k==='en'?ic('chev',22,'var(--deep)'):'<span class="mut" lang="en" style="font-size:12px">Coming soon</span>'}</button>`).join('')}</div>
+ <p class="mut" style="margin-top:20px;line-height:1.7;font-size:13px">이 데모는 영어로 체험할 수 있어요.<br>This demo is available in English.</p>
  </div>`;}
 function qrSelect(){const q=S.qr;return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
  <div class="mut">Jungang Sikdang · 중앙식당</div><h2 style="font-size:26px">${L('What can’t you eat?','못 먹는 재료를 골라 주세요')}</h2><div style="color:var(--g700)">${L('No app, no sign-up. Nothing is saved.','앱 설치도 가입도 필요 없어요. 저장하지 않아요.')}</div>
@@ -438,7 +438,7 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
  case'redeem':{const c=CPN.find(x=>x[0]===d.k);if(S.points<c[2]){msg=`${(c[2]-S.points).toLocaleString()}P가 더 필요해요`;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),450);toast(msg);return;}S.points-=c[2];S.coupons.push(c);S.hist.unshift([c[1]+' 쿠폰','오늘','-'+c[2].toLocaleString()+'P']);S.fx='confetti';msg='쿠폰으로 바꿨어요';break;}
  case'qclear':S.q='';setTimeout(()=>document.getElementById('q')?.focus(),50);break;
  case'qset':S.q=d.k;break;
- case'qrLang':if(!['ko','en'].includes(d.k))return;S.qr.lang=d.k;S.qr.v='select';break;
+ case'qrLang':if(d.k!=='en')return;S.qr.lang=d.k;S.qr.v='select';break;
  case'qrChooseLanguage':S.qr.v='language';break;
  case'qrA':S.qr.my=S.qr.my.includes(d.a)?S.qr.my.filter(x=>x!==d.a):[...S.qr.my,d.a];break;
  case'qrGo':case'qrMenu':S.qr.v='menu';break;case'qrBack':S.qr.v='select';break;
