@@ -220,7 +220,7 @@ function qrLanguage(){const notice=!!S.qr.languageNotice;return sb()+`<div class
  <p id="qr-language-description" style="font-size:15px;line-height:1.65;color:var(--g700);margin:0 0 22px">현재는 한국어와 영어만<br>테스트할 수 있어요.<span lang="en" style="display:block;font-size:13px;color:var(--g500);margin-top:10px">This demo is available in Korean and English.</span></p>
  <button class="btn" style="width:100%;height:50px;min-height:50px;font-size:16px" data-act="qrCloseLanguageNotice">확인 / OK</button>
  </div></div>`:''}`;}
-function qrSelect(){const q=S.qr;return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
+function qrSelect(){const q=S.qr;return sb()+`<div class="url">allg.kr/jungang</div><div class="nav"><button class="ib" data-act="qrChooseLanguage" aria-label="${L('Back to language selection','언어 선택으로 돌아가기')}">${ic('back')}</button><span>${L('Select your allergies','알레르기 선택')}</span><span class="ib" aria-hidden="true"></span></div><div class="body">
  <div class="mut">Jungang Sikdang · 중앙식당</div><h2 style="font-size:26px">${L('What can’t you eat?','못 먹는 재료를 골라 주세요')}</h2><div style="color:var(--g700)">${L('No app, no sign-up. Nothing is saved.','앱 설치도 가입도 필요 없어요. 저장하지 않아요.')}</div>
  <button class="chip" style="margin-top:18px" data-act="qrChooseLanguage">${ic('globe',18)}${L('English · Change language','한국어 · 언어 변경')}</button>
  <h3>${L('Select your allergies','내 알레르기')}</h3><div class="chips">${nutChips(q.my,'qrA',a=>L(AL[a][1],AL[a][0]))}</div>
