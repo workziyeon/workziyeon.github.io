@@ -28,7 +28,7 @@ const seal=(s=28)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-l
 const food=(k,s=72,r=14)=>`<img class="food" src="img/${k}.jpg?v=2" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px;object-fit:cover;border-radius:${r}px;background:#f2f4f6">`;
 const TILE=[['#ffe3d3','#e8582a'],['#e6f5ff','#0a84c6'],['#fff3d6','#c98a2e'],['#e7f8ef','#1f9a5c'],['#f3e8ff','#7c4dcc']];
 const thumb=(m,s=72,r=14)=>{if(m.img)return food(m.img,s,r);const t=TILE[m.ko.charCodeAt(0)%TILE.length];return `<span class="food" style="width:${s}px;height:${s}px;border-radius:${r}px;background:${t[0]};color:${t[1]};font-weight:800;font-size:${Math.round(s*.36)}px">${m.ko[0]}</span>`;};
-const AL={shrimp:['새우','Shrimp'],peanut:['땅콩','Peanut'],egg:['달걀','Egg'],milk:['우유','Milk'],soy:['대두','Soy'],wheat:['밀','Wheat'],clam:['조개류','Shellfish'],pecan:['피칸','Pecan'],sesame:['참깨','Sesame'],fish:['생선','Fish']};
+const AL={egg:['달걀','Egg'],milk:['우유','Milk'],wheat:['밀','Wheat'],peanut:['땅콩','Peanut'],shrimp:['새우','Shrimp'],crab:['게','Crab'],walnut:['호두','Walnut'],cashew:['캐슈너트','Cashew'],soy:['대두','Soy'],fish:['생선','Fish'],pine:['잣','Pine nut'],sesame:['참깨','Sesame'],buckwheat:['메밀','Buckwheat'],squid:['오징어','Squid'],clam:['조개류','Shellfish'],sulfite:['아황산류','Sulfites'],almond:['아몬드 등','Almond & tree nuts'],pork:['돼지고기','Pork'],beef:['쇠고기','Beef'],chicken:['닭고기','Chicken'],peach:['복숭아','Peach'],tomato:['토마토','Tomato'],celery:['셀러리','Celery'],mustard:['겨자','Mustard'],lupin:['루핀','Lupin']};
 const ALK=Object.keys(AL);
 const SRC={ai:['AI 예상','spark','var(--g600)'],report:['손님 제보','people','var(--g600)'],owner:['사장님 확인','seal','var(--deep)']};
 const josa=(w,a,b)=>w+(((w.charCodeAt(w.length-1)-0xAC00)%28)?a:b);
@@ -42,26 +42,26 @@ const Y=(n='',s='owner')=>['yes',s,n],U=(n='',s='ai')=>['unknown',s,n];
 const mk=(rest,id,ko,en,price,img,ing,own=true)=>({rest,id,ko,en,price,img,ing,log:own?[['owner',RR(rest).name+' 사장님이 확인했어요',RR(rest).owner?RR(rest).owner.replace('월 ','.').replace('일',''):'']]:[['ai','메뉴판 사진으로 추정했어요','11.20']]});
 const BASE=()=>({points:1000,hist:[['소반 비빔밥 · 사장님 확인','11.28','+200P'],['명동 텐동 제보','11.21','+100P']],my:['shrimp'],saved:[],coupons:[],
  menus:[
- {rest:'jungang',id:'sundubu',img:'sundubu',ko:'순두부찌개',en:'Soft tofu stew',price:9000,tool:'해물 메뉴와 같은 냄비를 써요',toolA:'shrimp',ing:{shrimp:['yes','owner','양념에 새우젓'],clam:['yes','owner','바지락'],soy:['yes','owner','순두부'],egg:['yes','owner','날달걀']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['report','“양념에 새우젓을 넣는대요”','11.20'],['owner','김서현 사장님이 확인했어요','11.30']]},
- {rest:'jungang',id:'bibim',img:'bibimbap',ko:'돌솥비빔밥',en:'Stone-pot bibimbap',price:10000,ing:{egg:['yes','owner','달걀 프라이'],soy:['yes','owner','간장 양념'],wheat:['yes','owner','고추장'],sesame:['yes','owner','참기름']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['owner','김서현 사장님이 확인했어요','11.30']]},
- {rest:'jungang',id:'kimchi',img:'kimchi',ko:'김치찌개',en:'Kimchi stew',price:9000,ing:{soy:['yes','owner','두부'],shrimp:['unknown','ai','육수 정보 없음'],fish:['unknown','ai','멸치 육수일 수 있음']},log:[['ai','육수는 아직 확인 전이에요','11.12']]},
- {rest:'jungang',id:'dak',img:'dak',ko:'닭강정',en:'Dakgangjeong',price:8000,tool:'땅콩 토핑과 같은 집게를 써요',toolA:'peanut',ing:{peanut:['yes','owner','땅콩 토핑'],wheat:['yes','owner','튀김옷'],soy:['yes','owner','간장 소스']},log:[['report','“땅콩 가루를 뿌려줘요”','11.18'],['owner','김서현 사장님이 확인했어요','11.30']]},
- {rest:'jungang',id:'tendon',img:'tendon',ko:'텐동',en:'Tempura rice bowl',price:12000,fry:true,ing:{shrimp:['yes','ai','새우튀김'],wheat:['yes','ai','튀김옷'],egg:['yes','ai','튀김옷'],soy:['unknown','ai','덮밥 소스 · 시판'],peanut:['unknown','ai','튀김기 공유 확인 전']},draft:true,log:[['ai','메뉴판 사진으로 초안을 만들었어요','12.1']]},
+ {rest:'jungang',id:'sundubu',img:'sundubu',ko:'순두부찌개',en:'Soft tofu stew',price:9000,tool:'해물 메뉴와 같은 냄비를 써요',toolA:'shrimp',ing:{shrimp:['yes','owner','양념에 새우젓'],clam:['yes','owner','바지락'],soy:['yes','owner','순두부'],egg:['yes','owner','날달걀'],pork:['yes','owner','다진 돼지고기']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['report','“양념에 새우젓을 넣는대요”','11.20'],['owner','김서현 사장님이 확인했어요','11.30']]},
+ {rest:'jungang',id:'bibim',img:'bibimbap',ko:'돌솥비빔밥',en:'Stone-pot bibimbap',price:10000,ing:{egg:['yes','owner','달걀 프라이'],soy:['yes','owner','간장 양념'],wheat:['yes','owner','고추장'],sesame:['yes','owner','참기름'],beef:['yes','owner','소고기 볶음']},log:[['ai','메뉴 이름으로 추정했어요','11.12'],['owner','김서현 사장님이 확인했어요','11.30']]},
+ {rest:'jungang',id:'kimchi',img:'kimchi',ko:'김치찌개',en:'Kimchi stew',price:9000,ing:{soy:['yes','owner','두부'],pork:['yes','ai','돼지고기'],shrimp:['unknown','ai','육수 정보 없음'],fish:['unknown','ai','멸치 육수일 수 있음']},log:[['ai','육수는 아직 확인 전이에요','11.12']]},
+ {rest:'jungang',id:'dak',img:'dak',ko:'닭강정',en:'Dakgangjeong',price:8000,tool:'땅콩 토핑과 같은 집게를 써요',toolA:'peanut',ing:{chicken:['yes','owner','닭고기'],peanut:['yes','owner','땅콩 토핑'],wheat:['yes','owner','튀김옷'],soy:['yes','owner','간장 소스'],sesame:['yes','owner','깨 토핑']},log:[['report','“땅콩 가루를 뿌려줘요”','11.18'],['owner','김서현 사장님이 확인했어요','11.30']]},
+ {rest:'jungang',id:'tendon',img:'tendon',ko:'텐동',en:'Tempura rice bowl',price:12000,fry:true,ing:{shrimp:['yes','ai','새우튀김'],wheat:['yes','ai','튀김옷'],egg:['yes','ai','튀김옷'],soy:['unknown','ai','덮밥 소스 · 시판'],peanut:['unknown','ai','튀김기 공유 확인 전'],squid:['unknown','ai','오징어튀김 포함 확인 전']},draft:true,log:[['ai','메뉴판 사진으로 초안을 만들었어요','12.1']]},
  {rest:'jungang',id:'doenjang',img:'doenjang',ko:'된장찌개',en:'Soybean paste stew',price:8000,ing:{soy:['yes','owner','된장'],clam:['yes','owner','바지락']},log:[['owner','김서현 사장님이 확인했어요','11.30']]},
- mk('soban','s1','비빔밥','Bibimbap',9000,'bibimbap',{egg:Y('달걀'),soy:Y('간장'),wheat:Y('고추장'),sesame:Y('참기름')}),
+ mk('soban','s1','비빔밥','Bibimbap',9000,'bibimbap',{egg:Y('달걀'),soy:Y('간장'),wheat:Y('고추장'),sesame:Y('참기름'),beef:Y('소고기')}),
  mk('soban','s2','된장찌개','Soybean paste stew',8000,'doenjang',{soy:Y('된장'),clam:Y('바지락')}),
- mk('soban','s3','해물파전','Seafood pancake',14000,null,{shrimp:Y('해물'),clam:Y('해물'),wheat:Y('부침가루'),egg:Y('반죽')}),
+ mk('soban','s3','해물파전','Seafood pancake',14000,null,{shrimp:Y('해물'),clam:Y('해물'),squid:Y('오징어'),wheat:Y('부침가루'),egg:Y('반죽')}),
  mk('soban','s4','콩나물국밥','Bean sprout soup',8000,null,{soy:Y('콩나물'),fish:U('육수 확인 전')}),
- mk('soban','s5','잡채','Japchae',11000,null,{soy:Y('간장'),sesame:Y('참기름')}),
+ mk('soban','s5','잡채','Japchae',11000,null,{soy:Y('간장'),sesame:Y('참기름'),beef:Y('소고기')}),
  mk('soban','s6','김치전','Kimchi pancake',12000,'kimchi',{wheat:Y('부침가루'),egg:Y('반죽'),shrimp:U('김치 젓갈 확인 전')}),
- mk('mtendon','t1','텐동','Tempura rice bowl',12000,'tendon',{shrimp:Y('새우튀김','ai'),wheat:Y('튀김옷','ai'),egg:Y('튀김옷','ai'),peanut:U('튀김기 공유')},false),
+ mk('mtendon','t1','텐동','Tempura rice bowl',12000,'tendon',{shrimp:Y('새우튀김','ai'),wheat:Y('튀김옷','ai'),egg:Y('튀김옷','ai'),peanut:U('튀김기 공유'),squid:U('오징어튀김 포함 확인 전')},false),
  mk('mtendon','t2','에비동','Shrimp tempura bowl',13000,'tendon',{shrimp:Y('새우튀김','ai'),wheat:Y('튀김옷','ai'),egg:Y('튀김옷','ai')},false),
  mk('mtendon','t3','야채텐동','Vegetable tempura bowl',11000,null,{wheat:Y('튀김옷','ai'),egg:Y('튀김옷','ai'),shrimp:U('튀김기 공유')},false),
  mk('mtendon','t4','우동','Udon',8000,null,{wheat:Y('면','ai'),soy:Y('간장','ai'),fish:U('가쓰오 육수')},false),
  mk('bunsik','b1','떡볶이','Tteokbokki',5000,'tteok',{wheat:Y('밀떡'),soy:Y('고추장'),fish:Y('어묵')}),
- mk('bunsik','b2','김밥','Gimbap',4000,null,{egg:Y('달걀'),sesame:Y('참기름'),soy:Y('단무지')}),
- mk('bunsik','b3','순대','Sundae',5000,null,{soy:Y('당면'),wheat:Y('당면')}),
- mk('bunsik','b4','모둠튀김','Fried snacks',5000,null,{wheat:Y('튀김옷'),egg:Y('튀김옷'),shrimp:Y('새우튀김')})],
+ mk('bunsik','b2','김밥','Gimbap',4000,null,{egg:Y('달걀'),sesame:Y('참기름'),soy:Y('단무지'),pork:Y('햄')}),
+ mk('bunsik','b3','순대','Sundae',5000,null,{soy:Y('당면'),wheat:Y('당면'),pork:Y('돼지 창자·선지')}),
+ mk('bunsik','b4','모둠튀김','Fried snacks',5000,null,{wheat:Y('튀김옷'),egg:Y('튀김옷'),shrimp:Y('새우튀김'),squid:Y('오징어튀김')})],
  inbox:[{id:1,menu:'kimchi',from:'손님 제보',a:'shrimp',v:'yes',text:'“육수에 새우를 넣는다고 직원분이 말했어요”',time:'오늘 12:40'}],
  noti:[],fx:null,sheet:null,pin:null,hf:{safe:false,owner:false},cat:'추천',q:'',
  role:'app',app:'home',rest:'jungang',menu:null,filter:'all',rep:{a:'shrimp',v:'yes',text:''},loading:false,
