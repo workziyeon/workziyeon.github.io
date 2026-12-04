@@ -223,6 +223,7 @@ function qrDetail(){const q=S.qr,m=M(q.det),s=status(m,q.my);const mine=q.my.fil
  <div class="card ${box[0]}" style="margin-top:16px">${ic(box[1],24)}<span><b style="display:block">${box[2]}</b><span style="font-size:14px">${box[3]}</span></span></div>
  <h3>${L('Allergens','알레르기 성분')}</h3><div class="mut">${L('Yours are shown first','내 기준을 먼저 보여드려요')}</div>${mine.map(kv).join('')}${others.map(kv).join('')}
  ${m.tool?`<h3>${L('Cookware','조리도구')}</h3><div class="kv"><span class="t">${L('Shared with other dishes',m.tool)}</span>${badge(L('Cross-contact','교차접촉 주의'),'b-check')}</div>`:''}
+ <button class="card grc" style="width:100%;margin-top:18px;text-align:left" data-act="qrRep">${ic('people',22,'var(--g600)')}<span style="flex:1"><b style="display:block">${L('Something looks wrong?','정보가 달라요')}</b><span style="font-size:13px;color:var(--g600)">${L('Tell the owner what staff told you · no sign-up','직원에게 들은 내용을 사장님께 알려 주세요 · 가입 없이')}</span></span>${ic('chev',18,'var(--g400)')}</button>
  </div><div class="cta">${s.st==='check'?`<button class="btn light" data-act="qrMenu">${L('Back','돌아가기')}</button><button class="btn" data-act="qrAsk" data-id="${m.id}">${L('Ask staff','직원에게 묻기')}</button>`:`<button class="btn light" data-act="qrMenu">${L('Back to menu','메뉴로 돌아가기')}</button>`}</div>`;}
 function qrStaff(){const q=S.qr,m=M(q.ask);const as=q.my.filter(a=>(m.ing[a]&&m.ing[a][0]==='unknown')||m.toolA===a);const nm=as.map(a=>AL[a][0]).join('·');const en=as.map(a=>AL[a][1].toLowerCase()).join(' or ');
  return sb()+`<div class="url">allg.kr/jungang</div><div class="body">
@@ -231,6 +232,18 @@ function qrStaff(){const q=S.qr,m=M(q.ask);const as=q.my.filter(a=>(m.ing[a]&&m.
  <h3>직원 답변</h3><div style="display:flex;gap:8px"><button class="btn light" data-act="staff" data-v="yes">들어가요</button><button class="btn" data-act="staff" data-v="no">안 들어가요</button></div>
  <div class="card grc" style="margin-top:14px;font-size:13px">${seal(22)}<span>답변은 사장님 확인 요청으로 함께 전달돼요</span></div>
  </div><div class="cta"><button class="btn light" data-act="qrMenu">${L('Back to menu','메뉴로 돌아가기')}</button></div>`;}
+function qrReport(){const q=S.qr,m=M(q.det),r=q.rep;
+ return sb()+`<div class="url">allg.kr/jungang</div>`+nav(L('Report','정보 제보'),'closeQrRep')+`<div class="body"><div class="mut">${L(m.en,m.ko)} · ${L('Jungang Sikdang','중앙식당')}</div><h2>${L('Which ingredient is different?','어떤 성분이 달라요?')}</h2>
+ <div class="chips">${ALK.map(a=>`<button class="chip ${r.a===a?'on':''}" data-act="qrRepA" data-a="${a}">${L(AL[a][1],AL[a][0])}</button>`).join('')}</div>
+ <div class="seg" data-ind="qrv" style="margin-top:16px">${[['yes',L('It’s in this dish','들어가요')],['no',L('It’s not in it','안 들어가요')]].map(([k,l])=>`<button class="${r.v===k?'on':''}" data-act="qrRepV" data-k="${k}">${l}</button>`).join('')}</div>
+ <h3>${L('How do you know? (optional)','어디서 알게 됐나요? (선택)')}</h3><textarea id="qrRepText" placeholder="${L('e.g. Staff said the sauce has peanuts','예: 직원분이 소스에 땅콩이 들어간대요')}">${r.text}</textarea>
+ <div class="card grc" style="margin-top:16px;font-size:13px">${seal(22)}<span>${L('No sign-up needed. It shows on the menu after the owner checks it.','가입 없이 보낼 수 있어요. 사장님이 확인한 뒤 메뉴 정보에 반영돼요.')}</span></div>
+ </div><div class="cta"><button class="btn" data-act="qrRepSend">${L('Send to owner','사장님께 보내기')}</button></div>`;}
+function qrRepDone(){const q=S.qr,m=M(q.det);return sb()+`<div class="url">allg.kr/jungang</div><div class="body"><div class="res">${drawOK()}
+ <h2 style="margin:6px 0 0">${L('Thanks for letting us know','알려 주셔서 고마워요')}</h2>
+ <div style="color:var(--g700)">${L('We sent it to the owner. Once checked, the menu info is updated for everyone.','사장님께 전달했어요. 사장님이 확인하면 모든 손님에게 반영돼요.')}</div>
+ <div class="card grc" style="margin-top:12px;text-align:left">${thumb(m,48)}<span><b style="display:block">${L(m.en,m.ko)}</b><span class="mut">${L('Guest report · waiting for owner','손님 제보 · 사장님 확인 대기')}</span></span></div></div></div>
+ <div class="cta" style="flex-direction:column"><button class="btn" data-act="qrMenu">${L('Back to menu','메뉴로 돌아가기')}</button><button class="btn light" data-act="goRole" data-r="owner">사장님 화면으로 가기</button></div>`;}
 function qrDone(){const q=S.qr,m=M(q.ask);const yes=q.ans==='yes';return sb()+`<div class="url">allg.kr/jungang</div><div class="body"><div class="res">
  ${yes?drawOK('var(--redW)','var(--red)','alert'):drawOK()}
  <h2 style="margin:6px 0 0">${yes?L('Better skip this one','이 메뉴는 피하는 게 좋아요'):L('Staff says it’s free of it','직원이 안 들어간다고 했어요')}</h2>
@@ -290,13 +303,13 @@ const scr=document.getElementById('scr');scr.innerHTML='<div class="toast" role=
 let tt;function toast(t){clearTimeout(tt);const el=scr.querySelector('.toast');el.textContent=t;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');tt=setTimeout(()=>el.classList.remove('show'),2000);}
 const ROLES=[['app','user','손님 앱','이수빈 · 방문 전에 메뉴 찾기'],['qr','qr','테이블 QR','에밀리 첸 · 가입 없이 내 언어로'],['owner','store','사장님','김서현 · 필요한 것만 고치기']];
 const TRY={app:['지도에서 식당 핀을 눌러 보세요','알레르기를 바꾸면 숫자가 바로 바뀌어요','검색에 ‘땅콩 없는’을 입력해 보세요','메뉴에서 제보하고 포인트를 쿠폰으로 바꿔 보세요'],qr:['언어를 바꾸고 알레르기를 골라 보세요','확인 필요한 메뉴를 직원에게 물어보세요','직원 답변은 사장님 화면으로 넘어가요'],owner:['메뉴판을 찍어 AI 초안을 만들어 보세요','손님 제보를 반영하면 손님에게 알림이 가요','초안을 확인하면 QR과 앱에 바로 공개돼요']};
-const DEP={app:{home:0,search:0,saved:0,my:0,rest:1,menu:2,report:9,ask:9,done:3},qr:{select:0,menu:1,detail:2,staff:3,done:4},owner:{home:0,inbox:1,draft:1,scan:9,analyze:2,scanres:3}};
+const DEP={app:{home:0,search:0,saved:0,my:0,rest:1,menu:2,report:9,ask:9,done:3},qr:{select:0,menu:1,detail:2,staff:3,done:4,report:9,repdone:4},owner:{home:0,inbox:1,draft:1,scan:9,analyze:2,scanres:3}};
 const view=()=>S.role==='app'?S.app:S.role==='qr'?S.qr.v:S.own.v;
 let last=null;const prevNum={},prevInd={},prevProg={};let prevSheet=null,prevPin=null,lastTap=null;
 const EZ='cubic-bezier(.2,.9,.25,1)';
 const RM_=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function html(){if(S.role==='app')return ({home:appHome,search:appSearch,saved:appSaved,my:appMy,rest:appRest,menu:appMenu,report:appReport,ask:appAsk,done:appDone}[S.app]||appHome)()+(S.sheet==='allergy'?sheetAllergy():'');
- if(S.role==='qr')return ({select:qrSelect,menu:qrMenu,detail:qrDetail,staff:qrStaff,done:qrDone}[S.qr.v])();
+ if(S.role==='qr')return ({select:qrSelect,menu:qrMenu,detail:qrDetail,staff:qrStaff,done:qrDone,report:qrReport,repdone:qrRepDone}[S.qr.v])();
  return ({home:ownHome,inbox:ownInbox,draft:ownDraft,scan:ownScan,analyze:ownAnalyze,scanres:ownScanRes}[S.own.v])();}
 function render(o={}){
  document.getElementById('roles').innerHTML=ROLES.map(([k,i,t,d])=>`<button class="role ${S.role===k?'on':''}" data-act="goRole" data-r="${k}"><span class="ic">${ic(i,26,S.role===k?'#fff':'var(--deep)')}</span><span><strong>${t}</strong><span>${d}</span></span></button>`).join('');
@@ -414,6 +427,10 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
  case'qrA':S.qr.my=S.qr.my.includes(d.a)?S.qr.my.filter(x=>x!==d.a):[...S.qr.my,d.a];break;
  case'qrGo':case'qrMenu':S.qr.v='menu';break;case'qrBack':S.qr.v='select';break;
  case'qrInfo':S.qr.det=d.id;S.qr.v='detail';break;
+ case'qrRep':S.qr.rep={a:S.qr.my[0]||'peanut',v:'yes',text:''};S.qr.v='report';break;
+ case'closeQrRep':S.qr.v='detail';break;
+ case'qrRepA':S.qr.rep.a=d.a;break;case'qrRepV':S.qr.rep.v=d.k;break;
+ case'qrRepSend':{const r=S.qr.rep,m=M(S.qr.det),t=r.text.trim();S.inbox.push({id:Date.now(),menu:m.id,from:'손님 제보 · QR',a:r.a,v:r.v,text:t?'“'+t+'”':'“'+josa(AL[r.a][0],'이','가')+(r.v==='yes'?' 들어간대요”':' 안 들어간대요”'),time:'방금'});S.qr.v='repdone';break;}
  case'qrAsk':S.qr.ask=d.id;S.qr.v='staff';break;
  case'qrAskFirst':{const m=J().find(m=>status(m,S.qr.my).st==='check');if(m){S.qr.ask=m.id;S.qr.v='staff';}break;}
  case'staff':{const m=M(S.qr.ask);const as=S.qr.my.find(x=>m.ing[x]&&m.ing[x][0]==='unknown')||S.qr.my.find(x=>m.toolA===x)||S.qr.my[0];S.qr.ans=d.v;S.inbox.push({id:Date.now(),menu:m.id,from:'직원 답변 · QR 질문',a:as,v:d.v,text:`${josa(AL[as][0],'이','가')} 들어가나요? → ${d.v==='yes'?'들어가요':'안 들어가요'}`,time:'방금'});S.qr.v='done';break;}
@@ -433,7 +450,7 @@ function go(a,d,b){let msg='';lastTap=null;const tk=['a','k','r','t','id','v','i
   if(!JM().find(x=>x.draft)){S.own.v='home';}msg=josa(m.ko,'을','를')+' 손님 화면에 공개했어요';if(S.saved.includes('jungang'))S.noti.push(['저장한 중앙식당 메뉴가 업데이트됐어요',`${m.ko} 정보를 사장님이 확인했어요`]);break;}
  }
  render();if(msg)toast(msg);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(S.noClick&&performance.now()-S.noClick<300&&b.closest('.hmap,.hsh'))return;const ta=document.getElementById('repText');if(ta)S.rep.text=ta.value;go(b.dataset.act,b.dataset,b);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(S.noClick&&performance.now()-S.noClick<300&&b.closest('.hmap,.hsh'))return;const ta=document.getElementById('repText');if(ta)S.rep.text=ta.value;const tq=document.getElementById('qrRepText');if(tq&&S.qr.rep)S.qr.rep.text=tq.value;go(b.dataset.act,b.dataset,b);});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button[disabled]');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const r=document.getElementById('sres');if(r){r.innerHTML=searchResults();}const lb=e.target.parentElement;if(!!S.q!==!!lb.querySelector('[data-act=qclear]')){const p=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();q.setSelectionRange(p,p);}}});
 render();
